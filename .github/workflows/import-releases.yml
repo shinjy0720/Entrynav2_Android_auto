@@ -9,7 +9,7 @@ on:
       pattern:
         description: "태그 정규식"
         required: true
-        default: "^(aahud|en2aa)-"
+        default: "^en2aa-"
       source:
         description: "원본 레포"
         required: true
