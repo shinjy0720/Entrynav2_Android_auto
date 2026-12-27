@@ -8,6 +8,8 @@
 - MD5SUMS 를 다시 만든다. UPDATE / UPDATE.sig(개발자 서명)는 바뀐 텍스트와 맞지 않으므로 뺀다
   → 이 아카이브는 우리 설치 앱(SSH, md5 확인)으로만 깐다. USB 스틱 업데이트용이 아님.
 - NOTICE.txt 를 넣는다(PolyForm Noncommercial 1.0.0 Required Notice).
+- set-flags.txt 를 넣는다: 설치 앱이 /var/local/data/AA 에 만들 설정 파일 — kombi-off(원작자 계기판·HUD 길안내 끔).
+  EntryNav2 HUD 는 우리 EntryNav2 Wide View 가 그리므로(2026-12-27 사용자). 메뉴에는 원래 이 설정 줄이 없다.
 - 아카이브 이름과 안의 최상위 폴더 이름은 원본과 같다(설치 앱이 이름에서 버전을 읽음).
 """
 import hashlib
@@ -72,11 +74,14 @@ HELP_VER = re.compile(r"^Help - (.+)$")
 NAME = re.compile(r"^(entrynav2-android-auto)-([0-9A-Za-z.+-]+)-armhf\.tar$")
 TEXTS = "opt/hmi/data/ro/Plugins/EntryAad/EntryAad_ALL_Texts.zip"
 ZIP_TIME = (2026, 11, 2, 0, 0, 0)
+SET_FLAGS = "# MINI Custom App Installer: /var/local/data/AA 에 만들 파일\nkombi-off\n"
 NOTICE = """Required Notice: Copyright (c) 2026 Jiraiya43 - EntryNav2 Android Auto (https://github.com/Jiraiya43/EntryNav2-Android-Auto)
 From release v{ver}, repackaged for the MINI Custom App Installer.
 iDrive menu texts translated to Korean (ko-KR.txt, ko.txt added to EntryAad_ALL_Texts.zip); binaries unmodified.
 MD5SUMS regenerated; the developer's UPDATE / UPDATE.sig removed (they no longer match), so install with the
 installer app, not the USB stick update.
+The installer creates /var/local/data/AA/kombi-off (set-flags.txt): the cluster / head-up display guidance is off,
+because the head-up display is drawn by our EntryNav2 Wide View.
 Licensed under PolyForm Noncommercial 1.0.0 (see LICENSE.md). Free, not for sale.
 """
 
@@ -180,6 +185,8 @@ def main():
             add(ti, d)
         n = tarfile.TarInfo(top + "/NOTICE.txt"); n.mode = 0o644
         add(n, NOTICE.format(ver=ver).encode())
+        f = tarfile.TarInfo(top + "/set-flags.txt"); f.mode = 0o644
+        add(f, SET_FLAGS.encode())
     print("다시 묶음: %s (%d개 설치 파일, UPDATE/UPDATE.sig 뺌)" % (out, len(opt)))
 
 
