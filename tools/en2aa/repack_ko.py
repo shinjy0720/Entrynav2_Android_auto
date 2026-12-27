@@ -8,6 +8,8 @@
 - MD5SUMS 를 다시 만든다. UPDATE / UPDATE.sig(개발자 서명)는 바뀐 텍스트와 맞지 않으므로 뺀다
   → 이 아카이브는 우리 설치 앱(SSH, md5 확인)으로만 깐다. USB 스틱 업데이트용이 아님.
 - NOTICE.txt 를 넣는다(PolyForm Noncommercial 1.0.0 Required Notice).
+- iDrive 메뉴 자리를 커넥티드로(2026-12-27 사용자: 엔트리내비 플러그인 셋 다 커넥티드): EntryAad.xml 의 Android Auto 항목
+  (미디어 20 / 2270 뒤) → 커넥티드 50 / 7514 뒤('Vehicle Apps' 줄, NBT Evo 와 같은 자리). 'Open Android Auto' 항목은 그 뒤 그대로.
 - set-flags.txt 를 넣는다: 설치 앱이 /var/local/data/AA 에 만들 설정 파일 — kombi-off(원작자 계기판·HUD 길안내 끔).
   EntryNav2 HUD 는 우리 EntryNav2 Wide View 가 그리므로(2026-12-27 사용자). 메뉴에는 원래 이 설정 줄이 없다.
 - 아카이브 이름과 안의 최상위 폴더 이름은 원본과 같다(설치 앱이 이름에서 버전을 읽음).
@@ -73,6 +75,9 @@ HELP_VER = re.compile(r"^Help - (.+)$")
 
 NAME = re.compile(r"^(entrynav2-android-auto)-([0-9A-Za-z.+-]+)-armhf\.tar$")
 TEXTS = "opt/hmi/data/ro/Plugins/EntryAad/EntryAad_ALL_Texts.zip"
+XML = "opt/hmi/data/ro/Plugins/EntryAad/EntryAad.xml"
+MEDIA = ('insertStateID="20"', 'insertAfterFocusID="2270"')
+CONNECTED = ('insertStateID="50"', 'insertAfterFocusID="7514"')
 ZIP_TIME = (2026, 11, 2, 0, 0, 0)
 SET_FLAGS = "# MINI Custom App Installer: /var/local/data/AA 에 만들 파일\nkombi-off\n"
 NOTICE = """Required Notice: Copyright (c) 2026 Jiraiya43 - EntryNav2 Android Auto (https://github.com/Jiraiya43/EntryNav2-Android-Auto)
@@ -81,7 +86,8 @@ iDrive menu texts translated to Korean (ko-KR.txt, ko.txt added to EntryAad_ALL_
 MD5SUMS regenerated; the developer's UPDATE / UPDATE.sig removed (they no longer match), so install with the
 installer app, not the USB stick update.
 The installer creates /var/local/data/AA/kombi-off (set-flags.txt): the cluster / head-up display guidance is off,
-because the head-up display is drawn by our EntryNav2 Wide View.
+because the head-up display is drawn by our EntryNav2 AA HUD.
+The iDrive menu entry is moved from Media to Connected (EntryAad.xml insertStateID 50, after 7514).
 Licensed under PolyForm Noncommercial 1.0.0 (see LICENSE.md). Free, not for sale.
 """
 
@@ -136,6 +142,27 @@ def patch_texts(data):
     return out
 
 
+def to_connected(data):
+    """Every pluginApp on the Media screen (20) goes to Connected (50); the one after Media's row 2270 goes after 7514."""
+    s = data.decode("utf-8")
+    tags = re.findall(r"<pluginApp\b[^>]*>", s)
+    moved = 0
+    for t in tags:
+        n = t
+        if MEDIA[0] in n:
+            n = n.replace(MEDIA[0], CONNECTED[0])
+            if MEDIA[1] in n:
+                n = n.replace(MEDIA[1], CONNECTED[1])
+            moved += 1
+        s = s.replace(t, n, 1)
+    if not moved or MEDIA[1] in s:
+        raise SystemExit("EntryAad.xml: 미디어 자리(20 / 2270)를 못 찾음 — 원본 XML 이 바뀌었습니다")
+    import xml.etree.ElementTree as ET
+    ET.fromstring(s.encode("utf-8"))
+    print("iDrive 메뉴: 커넥티드(50, 7514 뒤)로 %d개 항목" % moved)
+    return s.encode("utf-8")
+
+
 def main():
     if len(sys.argv) != 3:
         raise SystemExit(__doc__)
@@ -161,6 +188,7 @@ def main():
             if hashlib.md5(files[p.strip()]).hexdigest() != h:
                 raise SystemExit("원본 아카이브 MD5 불일치: %s" % p)
     files[TEXTS] = patch_texts(files[TEXTS])
+    files[XML] = to_connected(files[XML])
     opt = sorted(p for p in files if p.startswith("opt/"))
     sums = "".join("%s  %s\n" % (hashlib.md5(files[p]).hexdigest(), p) for p in opt).encode()
     os.makedirs(outdir, exist_ok=True)

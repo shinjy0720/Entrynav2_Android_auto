@@ -12,7 +12,8 @@ BMW/MINI **EntryNav2**(EntryEVO, 리눅스)용 Android Auto 한글판 릴리스�
 | 우리 버전 | 원본 | 바뀐 것 |
 |---|---|---|
 | en2aa-1.0.0 | v1.1.0 | iDrive 메뉴 한국어(ko-KR, ko) 추가 |
-| en2aa-1.0.1 | v1.1.0 | 원작자 계기판·HUD 길안내 끔(설치 때 `kombi-off`) — HUD 는 EntryNav2 Wide View 가 그림 |
+| en2aa-1.0.2 | v1.1.0 | iDrive 메뉴를 미디어 → **커넥티드**로(NBT Evo 와 같은 자리, 50 / 7514 뒤) |
+| en2aa-1.0.1 | v1.1.0 | 원작자 계기판·HUD 길안내 끔(설치 때 `kombi-off`) — HUD 는 EntryNav2 AA HUD(Entrynav2_AA_HUD_Wide_View)가 그림 |
 
 ## 만드는 법
 
