@@ -20,6 +20,7 @@ import os
 import re
 import sys
 import tarfile
+import xml.etree.ElementTree as ET
 import zipfile
 
 # id → 한국어. 영어 원문(en-US.txt)에 있는데 여기 없는 id 는 영어 그대로 두고 경고한다.
@@ -157,7 +158,6 @@ def to_connected(data):
         s = s.replace(t, n, 1)
     if not moved or MEDIA[1] in s:
         raise SystemExit("EntryAad.xml: 미디어 자리(20 / 2270)를 못 찾음 — 원본 XML 이 바뀌었습니다")
-    import xml.etree.ElementTree as ET
     ET.fromstring(s.encode("utf-8"))
     print("iDrive 메뉴: 커넥티드(50, 7514 뒤)로 %d개 항목" % moved)
     return s.encode("utf-8")
@@ -181,11 +181,14 @@ def main():
             entries.append((ti, t.extractfile(ti).read() if ti.isfile() else None))
     rel = lambda ti: ti.name[len(top) + 1:]
     files = {rel(ti): d for ti, d in entries if d is not None}
-    # 원본 MD5SUMS 로 먼저 확인
+    # 원본 MD5SUMS 로 먼저 확인(빠진 파일도 이상으로 봄)
+    if "MD5SUMS" not in files or TEXTS not in files or XML not in files:
+        raise SystemExit("원본 아카이브에 MD5SUMS / 텍스트 zip / EntryAad.xml 이 없습니다 — 원본 구성이 바뀌었습니다")
     for line in files["MD5SUMS"].decode().splitlines():
         if line.strip():
             h, p = line.split(None, 1)
-            if hashlib.md5(files[p.strip()]).hexdigest() != h:
+            p = p.strip()
+            if p not in files or hashlib.md5(files[p]).hexdigest() != h:
                 raise SystemExit("원본 아카이브 MD5 불일치: %s" % p)
     files[TEXTS] = patch_texts(files[TEXTS])
     files[XML] = to_connected(files[XML])
@@ -195,7 +198,6 @@ def main():
     out = os.path.join(outdir, os.path.basename(src))
     with tarfile.open(out, "w", format=tarfile.USTAR_FORMAT) as t:
         def add(ti, data):
-            ti = tarfile.TarInfo(ti.name) if isinstance(ti, str) else ti
             ti.uid = ti.gid = 0; ti.uname = ti.gname = "root"; ti.mtime = 0
             if data is not None:
                 ti.size = len(data)
