@@ -13,14 +13,14 @@ BMW/MINI **EntryNav2**(EntryEVO, 리눅스)용 Android Auto 한글판 릴리스�
 |---|---|---|
 | en2aa-1.0.0 | v1.1.0 | iDrive 메뉴 한국어(ko-KR, ko) 추가 |
 | en2aa-1.0.2 | v1.1.0 | iDrive 메뉴를 미디어 → **커넥티드**로(NBT Evo 와 같은 자리, 50 / 7514 뒤) |
-| en2aa-1.0.1 | v1.1.0 | 원작자 계기판·HUD 길안내 끔(설치 때 `kombi-off`) — HUD 는 EntryNav2 AA HUD(Entrynav2_AA_HUD_Wide_View)가 그림 |
+| en2aa-1.0.1 | v1.1.0 | 원작자 계기판·HUD 길안내 끔(설치 때 `kombi-off`) — HUD 는 EntryNav2 AA HUD(MINI_EN2_AA_Wide_View)가 그림 |
 
 ## 만드는 법
 
 - `en2aa`: Actions → **Repack EntryNav2 Android Auto (Korean)** → `version`(우리 버전), `tag`(원본 태그, 비우면 최신 정식).
   `tools/en2aa/repack_ko.py` 가 원본 SHA-256·MD5SUMS 를 확인하고 `EntryAad_ALL_Texts.zip` 에 한국어를 더한 뒤 MD5SUMS 를 다시 만듭니다.
   바뀐 텍스트와 맞지 않는 개발자 서명(UPDATE/UPDATE.sig)은 빼므로 **USB 스틱 업데이트용이 아니라 설치 앱 전용**입니다.
-- Android Auto HUD(`aahud-`)는 [shinjy0720/Entrynav2_AA_HUD_Wide_View](https://github.com/shinjy0720/Entrynav2_AA_HUD_Wide_View) 로 옮겼습니다.
+- Android Auto HUD(`aahud-`)는 [shinjy0720/MINI_EN2_AA_Wide_View](https://github.com/shinjy0720/MINI_EN2_AA_Wide_View) 로 옮겼습니다.
 
 ## 라이선스
 

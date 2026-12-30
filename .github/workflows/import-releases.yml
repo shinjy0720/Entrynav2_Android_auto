@@ -1,6 +1,6 @@
 name: Import releases from another repo
 
-# 2026-12-27 EntryNav2 Android Auto 빌드를 이 레포로(사용자): Entrynav2_Carplay_Hud_Wide_View 의 예전 릴리스를 이 레포에 다시 만든다(태그·제목·설명·프리릴리스·파일 그대로, 오래된 것부터).
+# 2026-12-27 EntryNav2 Android Auto 빌드를 이 레포로(사용자): MINI_EN2_CP_Wide_View 의 예전 릴리스를 이 레포에 다시 만든다(태그·제목·설명·프리릴리스·파일 그대로, 오래된 것부터).
 # 이미 있는 태그는 건너뜀(몇 번 돌려도 같음). 원본 릴리스는 지우지 않는다.
 
 on:
@@ -13,7 +13,7 @@ on:
       source:
         description: "원본 레포"
         required: true
-        default: "shinjy0720/Entrynav2_Carplay_Hud_Wide_View"
+        default: "shinjy0720/MINI_EN2_CP_Wide_View"
 
 permissions:
   contents: write

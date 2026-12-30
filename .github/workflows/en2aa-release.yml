@@ -88,7 +88,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.rel.outputs.out }}
-          name: EntryNav2 Android Auto 한글 ${{ steps.rel.outputs.ver }} (원본 ${{ steps.rel.outputs.tag }})
+          name: MINI_EN2_Android_Auto v${{ steps.rel.outputs.ver }} (원본 ${{ steps.rel.outputs.tag }})
           prerelease: false
           make_latest: false
           body: |
